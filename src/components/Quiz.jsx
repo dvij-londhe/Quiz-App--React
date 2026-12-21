@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import QUESTIONS from "../questions.js";
 import summary from "../assets/quiz-complete.png"
+import QuestionTimer from "./QuestionTimer.jsx";
+
 
 export default function Quiz() {
 
@@ -21,18 +23,23 @@ export default function Quiz() {
     });
 
 
-    function handleSelectAnswer(answer) {
+    const handleSelectAnswer = useCallback(function handleSelectAnswer(answer){
         setUserAnswers((prevUserAnswers) => {
             return [
                 ...prevUserAnswers,
                 answer
             ]
-        })
-    }
+        });
+    }, [])
+
+    const handleSkipAnswer = useCallback(() => {
+        handleSelectAnswer(null);
+    }, [handleSelectAnswer])
 
     return (
         <div id="quiz">
             <div id="question">
+                <QuestionTimer key={activeQuestionIndex} timeOut={10000} onTimeout={handleSkipAnswer}></QuestionTimer>
                 <h2>{QUESTIONS[activeQuestionIndex].text}</h2>
                 <ul id="answers">
                     {shuffeledAnswers.map(option => {
@@ -44,6 +51,7 @@ export default function Quiz() {
                     })}
                 </ul>
             </div>
+
         </div>
     );
 }
