@@ -25,6 +25,7 @@ export default function Options({options, selectedAnswer, answerState, onSelectA
             return <li key={option} className="answer">
                 <button onClick={() => onSelectAnswer(option)}
                     className={cssClasses}
+                    disabled={answerState !== ""}
                 >
                     {option}
                 </button>
