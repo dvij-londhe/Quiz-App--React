@@ -9,6 +9,16 @@ export default function Question({ index, onSelectAnswer, onTimeout }) {
         isCorrect: null
     })
 
+    let timer = 15000;
+
+    if(answer.selectedAnswer){
+        timer = 1000;
+    }
+
+    if(answer.isCorrect !== null) {
+        timer = 2000;
+    }
+
     function handleSelectAnswer(answer) {
         setAnswer({
             selectedAnswer: answer,
@@ -38,7 +48,12 @@ export default function Question({ index, onSelectAnswer, onTimeout }) {
 
     return (
         <div id="question">
-            <QuestionTimer timeOut={15000} onTimeout={onTimeout}></QuestionTimer>
+            <QuestionTimer
+                key={timer}
+                mode={answerState} 
+                timeOut={timer} 
+                onTimeout={answer.selectedAnswer === "" ? onTimeout : null}>
+            </QuestionTimer>
             <h2>{QUESTIONS[index].text}</h2>
             <Options
                 onSelectAnswer={handleSelectAnswer}
