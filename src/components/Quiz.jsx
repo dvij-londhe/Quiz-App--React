@@ -2,13 +2,52 @@ import { useState, useCallback } from "react";
 import QUESTIONS from "../questions.js";
 import summary from "../assets/quiz-complete.png"
 import QuestionTimer from "./QuestionTimer.jsx";
-
+import Question from "./Question.jsx"
 
 export default function Quiz() {
 
     const [userAnswers, setUserAnswers] = useState([]);
-    const activeQuestionIndex = userAnswers.length;
+    const [answerState, setAnswerState] = useState("");
+    const activeQuestionIndex = answerState === "" ? userAnswers.length : userAnswers.length - 1;
     const quizIsComplete = activeQuestionIndex === QUESTIONS.length;
+
+    let shuffledAnswers;
+    if (!quizIsComplete) {
+        shuffledAnswers = [...QUESTIONS[activeQuestionIndex].options];
+        shuffledAnswers.sort(() => {
+            return Math.random() - 0.5;
+        });
+    }
+
+    const handleSelectAnswer = useCallback(function handleSelectAnswer(answer) {
+
+        setAnswerState("answered");
+
+        setUserAnswers((prevUserAnswers) => {
+            return [
+                ...prevUserAnswers,
+                answer
+            ]
+        });
+
+        const timer = setTimeout(() => {
+            if (QUESTIONS[activeQuestionIndex].options[0] === answer) {
+                setAnswerState("correct");
+            } else {
+                setAnswerState("wrong");
+            }
+
+            setTimeout(() => {
+                setAnswerState("");
+            }, 2000)
+        }, 1000);
+
+
+    }, [activeQuestionIndex])
+
+    const handleSkipAnswer = useCallback(() => {
+        handleSelectAnswer(null);
+    }, [handleSelectAnswer])
 
     if (quizIsComplete) {
         return <div id="summary">
@@ -17,40 +56,19 @@ export default function Quiz() {
         </div>
     }
 
-    const shuffeledAnswers = [...QUESTIONS[activeQuestionIndex].options]
-    shuffeledAnswers.sort(() => {
-        return Math.random() - 0.5;
-    });
-
-
-    const handleSelectAnswer = useCallback(function handleSelectAnswer(answer){
-        setUserAnswers((prevUserAnswers) => {
-            return [
-                ...prevUserAnswers,
-                answer
-            ]
-        });
-    }, [])
-
-    const handleSkipAnswer = useCallback(() => {
-        handleSelectAnswer(null);
-    }, [handleSelectAnswer])
 
     return (
         <div id="quiz">
-            <div id="question">
-                <QuestionTimer key={activeQuestionIndex} timeOut={10000} onTimeout={handleSkipAnswer}></QuestionTimer>
-                <h2>{QUESTIONS[activeQuestionIndex].text}</h2>
-                <ul id="answers">
-                    {shuffeledAnswers.map(option => {
-                        return <li key={option} className="answer">
-                            <button onClick={() => handleSelectAnswer(option)}>
-                                {option}
-                            </button>
-                        </li>
-                    })}
-                </ul>
-            </div>
+
+            <Question
+                key={activeQuestionIndex}
+                questionText={QUESTIONS[activeQuestionIndex].text}
+                onSelectAnswer={handleSelectAnswer}
+                options={shuffledAnswers}
+                selectedAnswer={userAnswers[userAnswers.length - 1]}
+                answerState={answerState}
+                onTimeout={handleSkipAnswer}
+            />
 
         </div>
     );
