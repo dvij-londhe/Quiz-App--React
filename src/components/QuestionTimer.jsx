@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 
-export default function QuestionTimer({ timeOut, onTimeout }) {
+export default function QuestionTimer({ timeOut, onTimeout, mode }) {
 
     const [remainingTime, setRemainingTime] = useState(timeOut);
 
@@ -29,5 +29,5 @@ export default function QuestionTimer({ timeOut, onTimeout }) {
 
 
 
-    return <progress value={remainingTime} max={timeOut} id="question-time" />
+    return <progress className={mode} value={remainingTime} max={timeOut} id="question-time" />
 }
